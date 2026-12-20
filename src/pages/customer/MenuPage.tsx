@@ -115,7 +115,8 @@ export function MenuPage() {
         <form onSubmit={handleSearchSubmit} className="relative flex-1 group">
           <Search className="w-4 h-4 text-[#827A70] group-focus-within:text-[#C66A35] transition-colors absolute left-4 top-1/2 -translate-y-1/2" />
           <input
-            type="search"
+            type="text"
+            inputMode="search"
             value={searchInput}
             onChange={(e) => {
               const v = e.target.value;

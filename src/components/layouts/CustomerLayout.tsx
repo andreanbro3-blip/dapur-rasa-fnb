@@ -205,12 +205,12 @@ export function CustomerLayout() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 mb-safe-nav md:pb-0">
+      <main className="flex-1">
         <Outlet />
       </main>
 
       {/* Clean Footer (No admin/owner links, no extra loyalty promo footer) */}
-      <footer className="border-t border-[#EAE4DA] bg-white mt-14">
+      <footer className="border-t border-[#EAE4DA] bg-white mt-14 pb-20 md:pb-0">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-11 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
           <div className="space-y-2.5">
             <div className="flex items-center gap-2.5">

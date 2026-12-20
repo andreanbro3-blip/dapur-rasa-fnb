@@ -4,7 +4,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { sbFetch } from '../supabase.mjs';
-const UPLOADS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'uploads');
+const UPLOADS_DIR = process.env.NETLIFY
+  ? '/tmp/uploads'
+  : path.resolve(path.dirname(import.meta.url ? fileURLToPath(import.meta.url) : process.cwd()), '..', '..', 'uploads');
 import { createOrderSchema } from '../validators.mjs';
 import {
   formatProduct,

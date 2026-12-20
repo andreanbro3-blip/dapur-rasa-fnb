@@ -4,7 +4,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { sbFetch, slugify } from '../supabase.mjs';
-const UPLOADS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'uploads');
+const UPLOADS_DIR = process.env.NETLIFY
+  ? '/tmp/uploads'
+  : path.resolve(path.dirname(import.meta.url ? fileURLToPath(import.meta.url) : process.cwd()), '..', '..', 'uploads');
 import { requireRole, logActivity } from '../auth-supabase.mjs';
 import {
   productSchema,

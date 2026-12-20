@@ -18,7 +18,36 @@ let sharedSource: EventSource | null = null;
 let sharedToken: string | null = null;
 let refCount = 0;
 let closeTimer: number | null = null;
+let pollTimer: number | null = null;
+let sseDegraded = typeof window !== 'undefined' && !['localhost', '127.0.0.1'].includes(window.location.hostname);
 const subscribers = new Set<{ types: Set<string>; orderNumber?: string; fn: EventHandler }>();
+
+function notifyAllPoll() {
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+  const fired = new Set<EventHandler>();
+  for (const sub of subscribers) {
+    if (fired.has(sub.fn)) continue;
+    fired.add(sub.fn);
+    const firstType = sub.types.values().next().value || 'order:updated';
+    sub.fn(firstType, { source: 'poll' });
+  }
+}
+
+function startPolling() {
+  if (pollTimer !== null || typeof window === 'undefined') return;
+  pollTimer = window.setInterval(() => {
+    if (sseDegraded && subscribers.size > 0) {
+      notifyAllPoll();
+    }
+  }, 10000);
+}
+
+function stopPolling() {
+  if (pollTimer !== null) {
+    window.clearInterval(pollTimer);
+    pollTimer = null;
+  }
+}
 
 // BroadcastChannel lets one tab receive updates cleanly if needed
 function ensureSource() {
@@ -36,8 +65,20 @@ function ensureSource() {
   if (token) params.set('token', token);
   const url = `/api/events${params.toString() ? `?${params.toString()}` : ''}`;
 
+  // On serverless hosts (e.g. Netlify), SSE connections don't share memory across instances.
+  // Use lightweight visibility-aware auto-polling so new orders appear automatically without refresh.
+  if (sseDegraded) {
+    startPolling();
+    return;
+  }
+
   const source = new EventSource(url);
   sharedSource = source;
+
+  source.onerror = () => {
+    sseDegraded = true;
+    startPolling();
+  };
 
   for (const type of ALL_EVENTS) {
     source.addEventListener(type, (e: MessageEvent) => {
@@ -65,7 +106,13 @@ export function reconnectRealtime() {
 }
 
 if (typeof window !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && sseDegraded && subscribers.size > 0) {
+      notifyAllPoll();
+    }
+  });
   window.addEventListener('beforeunload', () => {
+    stopPolling();
     if (sharedSource) {
       sharedSource.close();
       sharedSource = null;

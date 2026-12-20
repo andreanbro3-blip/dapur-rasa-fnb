@@ -36,20 +36,16 @@ const router = express.Router();
 router.use(requireRole('admin', 'owner'));
 
 const uploadImage = multer({
-  storage: multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),
-    filename: (_req, file, cb) => {
-      const ext = path.extname(file.originalname || '').toLowerCase();
-      const safeExt = ['.jpg', '.jpeg', '.png', '.webp'].includes(ext) ? ext : '.jpg';
-      cb(null, `asset-${Date.now()}-${crypto.randomBytes(6).toString('hex')}${safeExt}`);
-    },
-  }),
-  limits: { fileSize: 5 * 1024 * 1024 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024 },
 });
 
 router.post('/upload', uploadImage.single('file'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'File gambar tidak ditemukan.' });
-  res.json({ url: `/uploads/${req.file.filename}` });
+  const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+  const mime = allowed.includes(req.file.mimetype) ? req.file.mimetype : 'image/jpeg';
+  const base64 = req.file.buffer.toString('base64');
+  res.json({ url: `data:${mime};base64,${base64}` });
 });
 
 router.get('/dashboard', async (_req, res) => {

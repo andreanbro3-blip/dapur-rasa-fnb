@@ -32,7 +32,7 @@ app.use(
     credentials: true,
   })
 );
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '6mb' }));
 app.use(authMod.attachUser);
 
 // Static uploads directory (local/VPS mode)

@@ -61,7 +61,7 @@ export const productSchema = z.object({
   sku: z.string().trim().max(40).optional().default(''),
   name: z.string().trim().min(2).max(120),
   description: z.string().trim().max(1000).optional().default(''),
-  imageUrl: z.string().trim().max(500).optional().nullable(),
+  imageUrl: z.string().trim().max(4000000, 'Ukuran gambar terlalu besar (maks 2 MB).').optional().nullable(),
   price: z.number().int().min(0).max(100000000),
   costPrice: z.number().int().min(0).max(100000000).default(0),
   stockQty: z.number().int().min(0).max(1000000).optional(),
@@ -94,7 +94,7 @@ export const expenseSchema = z.object({
   amount: z.number().int().positive('Nominal pengeluaran harus lebih dari 0.').max(1000000000),
   expenseDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal harus YYYY-MM-DD.'),
   description: z.string().trim().max(500).optional().default(''),
-  receiptUrl: z.string().trim().max(500).optional().nullable(),
+  receiptUrl: z.string().trim().max(4000000, 'Ukuran bukti terlalu besar (maks 2 MB).').optional().nullable(),
 });
 
 export const promotionSchema = z.object({
@@ -114,7 +114,7 @@ export const promotionSchema = z.object({
 export const storeSettingsSchema = z.object({
   storeName: z.string().trim().min(2).max(100).optional(),
   tagline: z.string().trim().max(250).optional(),
-  logoUrl: z.string().trim().max(500).nullable().optional(),
+  logoUrl: z.string().trim().max(4000000, 'Ukuran logo terlalu besar (maks 2 MB).').nullable().optional(),
   phone: z.string().trim().max(40).optional(),
   address: z.string().trim().max(400).optional(),
   openHours: z.string().trim().max(150).optional(),
@@ -125,7 +125,7 @@ export const storeSettingsSchema = z.object({
   freeDeliveryMin: z.number().int().min(0).max(100000000).optional(),
   codEnabled: z.boolean().optional(),
   qrisEnabled: z.boolean().optional(),
-  qrisImageUrl: z.string().trim().max(500).nullable().optional(),
+  qrisImageUrl: z.string().trim().max(4000000, 'Ukuran gambar QRIS terlalu besar (maks 2 MB).').nullable().optional(),
   qrisMerchantName: z.string().trim().max(150).optional(),
   monthlyRevenueTarget: z.number().int().min(0).max(10000000000).optional(),
   promoBannerTitle: z.string().trim().max(160).optional(),

@@ -21,15 +21,8 @@ import { broadcastEvent } from '../sse.mjs';
 const router = express.Router();
 
 const uploadProof = multer({
-  storage: multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),
-    filename: (_req, file, cb) => {
-      const ext = path.extname(file.originalname || '').toLowerCase();
-      const safeExt = ['.jpg', '.jpeg', '.png', '.webp'].includes(ext) ? ext : '.jpg';
-      cb(null, `qris-proof-${Date.now()}-${crypto.randomBytes(6).toString('hex')}${safeExt}`);
-    },
-  }),
-  limits: { fileSize: 5 * 1024 * 1024 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024 },
 });
 
 router.get('/settings', async (_req, res) => {
@@ -188,7 +181,9 @@ router.post('/orders/:orderNumber/payment-proof', uploadProof.single('proof'), a
     const order = rows?.[0];
     if (!order) return res.status(404).json({ error: 'Pesanan tidak ditemukan.' });
 
-    const proofUrl = `/uploads/${req.file.filename}`;
+    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    const mime = allowed.includes(req.file.mimetype) ? req.file.mimetype : 'image/jpeg';
+    const proofUrl = `data:${mime};base64,${req.file.buffer.toString('base64')}`;
     await sbFetch(`payments?order_id=eq.${order.id}`, {
       method: 'PATCH',
       body: { proof_url: proofUrl, status: 'awaiting_verification', updated_at: new Date().toISOString() },

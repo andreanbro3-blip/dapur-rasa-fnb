@@ -25,25 +25,24 @@ const router = express.Router();
 router.use(requireRole('owner'));
 
 const uploadFile = multer({
-  storage: multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),
-    filename: (_req, file, cb) => {
-      const ext = path.extname(file.originalname || '').toLowerCase();
-      const safeExt = ['.jpg', '.jpeg', '.png', '.webp', '.pdf'].includes(ext) ? ext : '.jpg';
-      cb(null, `owner-${Date.now()}-${crypto.randomBytes(6).toString('hex')}${safeExt}`);
-    },
-  }),
-  limits: { fileSize: 8 * 1024 * 1024 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024 },
 });
+
+function fileToDataUrl(file) {
+  const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
+  const mime = allowed.includes(file.mimetype) ? file.mimetype : 'image/jpeg';
+  return `data:${mime};base64,${file.buffer.toString('base64')}`;
+}
 
 router.post('/upload-receipt', uploadFile.single('file'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'File bukti tidak ditemukan.' });
-  res.json({ url: `/uploads/${req.file.filename}` });
+  res.json({ url: fileToDataUrl(req.file) });
 });
 
 router.post('/upload', uploadFile.single('file'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'File gambar tidak ditemukan.' });
-  res.json({ url: `/uploads/${req.file.filename}` });
+  res.json({ url: fileToDataUrl(req.file) });
 });
 
 router.get('/dashboard', async (req, res) => {

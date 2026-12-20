@@ -15,6 +15,7 @@ import { formatRupiah } from '../../lib/format';
 import { useStore } from '../../contexts/StoreContext';
 import { useRealtime } from '../../lib/realtime';
 import { ProductCustomizeModal } from '../../components/ProductCustomizeModal';
+import { Reveal } from '../../components/Reveal';
 import type { Product, Promotion } from '../../types';
 
 const HERO_SLIDES = [
@@ -167,6 +168,24 @@ export function HomePage() {
 
   const [slideIdx, setSlideIdx] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
+  const [scrollY, setScrollY] = useState(0);
+
+  // Subtle GPU-accelerated scroll parallax (disabled under prefers-reduced-motion)
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        setScrollY(Math.min(window.scrollY || 0, 700));
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   const [activeCat, setActiveCat] = useState('all');
   const [catalogSearch, setCatalogSearch] = useState('');
@@ -257,23 +276,32 @@ export function HomePage() {
         onMouseLeave={() => setHeroPaused(false)}
         className="relative overflow-hidden bg-gradient-to-br from-[#F8F5EF] via-[#F4EBDE] to-[#E9D7C3] border-b border-[#EAE4DA]"
       >
-        {/* Minimalist organic caramel decorative arc */}
+        {/* Minimalist organic caramel decorative arc + slow floating coffee bean accents */}
         <svg
           aria-hidden="true"
           viewBox="0 0 600 600"
-          className="pointer-events-none hidden lg:block absolute right-[16%] -bottom-24 w-[460px] h-[460px] text-[#E9A23B]/45"
+          style={{ transform: `translate3d(0, ${scrollY * -0.06}px, 0)` }}
+          className="pointer-events-none hidden lg:block absolute right-[16%] -bottom-24 w-[460px] h-[460px] text-[#E9A23B]/45 will-change-transform"
         >
           <path
             d="M120 480 C 120 260, 290 120, 490 140 C 370 190, 260 310, 240 500 Z"
             fill="currentColor"
           />
         </svg>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden lg:block absolute right-[44%] top-12 w-5 h-3.5 rounded-full bg-[#4A2C1D]/80 rotate-[-28deg] animate-float-slow"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden lg:block absolute right-[6%] top-20 w-4 h-3 rounded-full bg-[#6B3E26]/70 rotate-[24deg] animate-float-slower"
+        />
 
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-12 sm:pt-10 sm:pb-14 lg:pt-12 lg:pb-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
-            {/* Left Copy */}
-            <div key={slideIdx} className="lg:col-span-6 space-y-5 animate-fade-in">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#EAE4DA] bg-white/90 px-3.5 py-1.5 text-xs font-medium text-[#292521] shadow-2xs">
+            {/* Left Copy with staggered fade-up reveal */}
+            <div key={slideIdx} className="lg:col-span-6 space-y-5">
+              <div className="animate-hero-1 inline-flex items-center gap-2 rounded-full border border-[#EAE4DA] bg-white/90 px-3.5 py-1.5 text-xs font-medium text-[#292521] shadow-2xs">
                 <Coffee className="w-3.5 h-3.5 text-[#C66A35]" />
                 <span>
                   {activeSlide.badgePrefix}{' '}
@@ -281,7 +309,7 @@ export function HomePage() {
                 </span>
               </div>
 
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-tight leading-[1.06] text-[#292521]">
+              <h1 className="animate-hero-2 font-display text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-tight leading-[1.06] text-[#292521]">
                 <span className="block">{activeSlide.titleLine1}</span>
                 <span className="relative inline-block">
                   {activeSlide.titleLine2}
@@ -301,11 +329,11 @@ export function HomePage() {
                 </span>
               </h1>
 
-              <p className="pt-1 text-sm sm:text-base text-[#5E564E] leading-relaxed max-w-md">
+              <p className="animate-hero-3 pt-1 text-sm sm:text-base text-[#5E564E] leading-relaxed max-w-md">
                 {activeSlide.subtitle}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="animate-hero-4 flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   to={activeSlide.ctaLink}
                   className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#C66A35] hover:bg-[#AD5828] px-7 text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(198,106,53,0.7)] transition-all active:scale-[0.98]"
@@ -322,11 +350,17 @@ export function HomePage() {
               </div>
             </div>
 
-            {/* Right Layered Photography */}
+            {/* Right Layered Photography with scale-in + subtle parallax */}
             <div className="lg:col-span-6 relative flex items-center justify-center min-h-[280px] sm:min-h-[360px] lg:min-h-[390px]">
-              <div className="relative w-full max-w-[460px] aspect-[5/4]">
+              <div
+                key={`img-${slideIdx}`}
+                className="relative w-full max-w-[460px] aspect-[5/4] animate-hero-photo"
+              >
                 {/* Primary photo */}
-                <div className="absolute right-0 top-0 w-[78%] h-[88%] overflow-hidden rounded-[28px] border-4 border-white/80 bg-[#EFEAE0] shadow-[0_24px_60px_-24px_rgba(41,37,33,0.35)] transition-all duration-500">
+                <div
+                  style={{ transform: `translate3d(0, ${scrollY * -0.05}px, 0)` }}
+                  className="absolute right-0 top-0 w-[78%] h-[88%] overflow-hidden rounded-[28px] border-4 border-white/80 bg-[#EFEAE0] shadow-[0_24px_60px_-24px_rgba(41,37,33,0.35)] will-change-transform"
+                >
                   <img
                     src={activeSlide.mainImg}
                     alt={activeSlide.mainAlt}
@@ -335,7 +369,10 @@ export function HomePage() {
                   />
                 </div>
                 {/* Secondary overlapping ceramic food photo */}
-                <div className="absolute left-0 bottom-0 w-[52%] aspect-square overflow-hidden rounded-[24px] border-4 border-[#F8F5EF] bg-white shadow-[0_20px_48px_-20px_rgba(41,37,33,0.38)] transition-all duration-500">
+                <div
+                  style={{ transform: `translate3d(0, ${scrollY * 0.04}px, 0)` }}
+                  className="absolute left-0 bottom-0 w-[52%] aspect-square overflow-hidden rounded-[24px] border-4 border-[#F8F5EF] bg-white shadow-[0_20px_48px_-20px_rgba(41,37,33,0.38)] will-change-transform"
+                >
                   <img
                     src={activeSlide.secondaryImg}
                     alt={activeSlide.secondaryAlt}
@@ -367,107 +404,113 @@ export function HomePage() {
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-12 sm:space-y-16 py-8 sm:py-10">
         {/* 2. REFERENCE-MATCHED HORIZONTAL CATEGORY PILL CARDS WITH PHOTOS */}
-        <section aria-label="Kategori menu">
-          <div className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1">
-            {CATEGORY_PILLS.map((cat) => {
-              const active = activeCat === cat.key;
-              return (
-                <button
-                  key={cat.key}
-                  type="button"
-                  onClick={() => {
-                    setActiveCat(cat.key);
-                    document.getElementById('katalog-menu')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className={`flex min-h-[60px] shrink-0 items-center gap-3 rounded-2xl border pl-2 pr-5 py-1.5 text-sm font-semibold transition-all whitespace-nowrap ${
-                    active
-                      ? 'bg-gradient-to-r from-[#E09132] to-[#C66A35] border-[#C66A35] text-white shadow-[0_10px_22px_-12px_rgba(198,106,53,0.75)]'
-                      : 'bg-[#F3ECE2] border-[#EAE4DA] text-[#292521] hover:bg-white hover:border-[#D6C9B8]'
-                  }`}
-                >
-                  <img
-                    src={cat.img}
-                    alt={cat.label}
-                    className="h-11 w-11 rounded-full object-cover border-2 border-white/80 shrink-0"
-                  />
-                  <span>{cat.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+        <Reveal>
+          <section aria-label="Kategori menu">
+            <div className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1">
+              {CATEGORY_PILLS.map((cat) => {
+                const active = activeCat === cat.key;
+                return (
+                  <button
+                    key={cat.key}
+                    type="button"
+                    onClick={() => {
+                      setActiveCat(cat.key);
+                      document.getElementById('katalog-menu')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className={`flex min-h-[60px] shrink-0 items-center gap-3 rounded-2xl border pl-2 pr-5 py-1.5 text-sm font-semibold transition-all duration-200 whitespace-nowrap active:scale-[0.97] ${
+                      active
+                        ? 'bg-gradient-to-r from-[#E09132] to-[#C66A35] border-[#C66A35] text-white shadow-[0_10px_22px_-12px_rgba(198,106,53,0.75)]'
+                        : 'bg-[#F3ECE2] border-[#EAE4DA] text-[#292521] hover:bg-white hover:border-[#D6C9B8]'
+                    }`}
+                  >
+                    <img
+                      src={cat.img}
+                      alt={cat.label}
+                      className="h-11 w-11 rounded-full object-cover border-2 border-white/80 shrink-0"
+                    />
+                    <span>{cat.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        </Reveal>
 
         {/* 3. EXACT REFERENCE SHOWCASE ROW: Best Seller (4 cards) + Special Promo Card */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Left: Best Seller 4-card grid */}
-          <div className="lg:col-span-8 flex flex-col">
-            <div className="flex items-end justify-between gap-2 mb-4">
-              <h2 className="font-display text-2xl sm:text-[28px] font-bold text-[#292521]">
-                Best Seller
-              </h2>
-              <Link
-                to="/menu?filter=best_seller"
-                className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[#C66A35] hover:underline"
-              >
-                Lihat Semua Menu <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+        <Reveal delay={60}>
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* Left: Best Seller 4-card grid */}
+            <div className="lg:col-span-8 flex flex-col">
+              <div className="flex items-end justify-between gap-2 mb-4">
+                <h2 className="font-display text-2xl sm:text-[28px] font-bold text-[#292521]">
+                  Best Seller
+                </h2>
+                <Link
+                  to="/menu?filter=best_seller"
+                  className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[#C66A35] hover:underline"
+                >
+                  Lihat Semua Menu <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+
+              {loading ? (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div key={i} className="rounded-2xl border border-[#EAE4DA] bg-white overflow-hidden">
+                      <div className="aspect-square shimmer-warm" />
+                      <div className="p-3 space-y-2">
+                        <div className="h-3.5 w-3/4 rounded shimmer-warm" />
+                        <div className="h-4 w-1/2 rounded shimmer-warm" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 flex-1">
+                  {bestSellers.map((p, idx) => (
+                    <Reveal key={p.id} delay={idx * 60} className="h-full flex flex-col">
+                      <BestSellerCard product={p} onSelect={setSelectedProduct} />
+                    </Reveal>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {loading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="rounded-2xl border border-[#EAE4DA] bg-white overflow-hidden animate-pulse">
-                    <div className="aspect-square bg-[#EFEAE0]" />
-                    <div className="p-3 space-y-2">
-                      <div className="h-3.5 w-3/4 rounded bg-[#EAE4DA]" />
-                      <div className="h-4 w-1/2 rounded bg-[#EFEAE0]" />
-                    </div>
+            {/* Right: Rich Caramel Coffee Promo Banner Card (real promo data from DB!) */}
+            {settings.promoBannerActive && (
+              <div className="group lg:col-span-4 relative overflow-hidden rounded-2xl min-h-[260px] flex flex-col justify-between p-6 text-white shadow-[0_18px_40px_-20px_rgba(41,37,33,0.45)]">
+                <img
+                  src="/images/promo-coffee.jpg"
+                  alt="Promo kopi spesial"
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover object-right transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#2D1A0E]/92 via-[#3F2413]/72 to-[#3F2413]/20" />
+
+                <div className="relative space-y-3 my-auto max-w-[230px]">
+                  <span className="inline-flex items-center rounded-full bg-[#E9A23B]/90 px-3 py-1 text-[11px] font-bold text-[#292521]">
+                    Special Promo
+                  </span>
+                  <h3 className="font-display text-3xl font-bold leading-tight text-white">
+                    {promoHeadline}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-stone-100/95 leading-relaxed">
+                    {promoSub}
+                  </p>
+                  <div className="pt-2">
+                    <Link
+                      to="/menu?category=paket-hemat"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#C66A35] hover:bg-[#AD5828] px-5 text-xs font-semibold text-white transition-all active:scale-95"
+                    >
+                      Lihat Promo
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 flex-1">
-                {bestSellers.map((p) => (
-                  <BestSellerCard key={p.id} product={p} onSelect={setSelectedProduct} />
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Right: Rich Caramel Coffee Promo Banner Card (real promo data from DB!) */}
-          {settings.promoBannerActive && (
-            <div className="lg:col-span-4 relative overflow-hidden rounded-2xl min-h-[260px] flex flex-col justify-between p-6 text-white shadow-[0_18px_40px_-20px_rgba(41,37,33,0.45)]">
-              <img
-                src="/images/promo-coffee.jpg"
-                alt="Promo kopi spesial"
-                loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover object-right"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#2D1A0E]/92 via-[#3F2413]/72 to-[#3F2413]/20" />
-
-              <div className="relative space-y-3 my-auto max-w-[230px]">
-                <span className="inline-flex items-center rounded-full bg-[#E9A23B]/90 px-3 py-1 text-[11px] font-bold text-[#292521]">
-                  Special Promo
-                </span>
-                <h3 className="font-display text-3xl font-bold leading-tight text-white">
-                  {promoHeadline}
-                </h3>
-                <p className="text-xs sm:text-sm text-stone-100/95 leading-relaxed">
-                  {promoSub}
-                </p>
-                <div className="pt-2">
-                  <Link
-                    to="/menu?category=paket-hemat"
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#C66A35] hover:bg-[#AD5828] px-5 text-xs font-semibold text-white transition-colors"
-                  >
-                    Lihat Promo
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
                 </div>
               </div>
-            </div>
-          )}
-        </section>
+            )}
+          </section>
+        </Reveal>
 
         {/* 4. FULL INTERACTIVE PRODUCT CATALOG (Search + Filter + Price Sort, NO rating/stock) */}
         <section id="katalog-menu" className="scroll-mt-24 space-y-6 pt-2">
@@ -510,12 +553,12 @@ export function HomePage() {
           {loading ? (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
               {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="rounded-2xl border border-[#EAE4DA] bg-white overflow-hidden animate-pulse">
-                  <div className="aspect-[4/3] bg-[#EFEAE0]" />
+                <div key={i} className="rounded-2xl border border-[#EAE4DA] bg-white overflow-hidden">
+                  <div className="aspect-[4/3] shimmer-warm" />
                   <div className="p-4 space-y-2">
-                    <div className="h-4 w-3/4 rounded bg-[#EAE4DA]" />
-                    <div className="h-3 w-full rounded bg-[#EFEAE0]" />
-                    <div className="h-5 w-1/3 rounded bg-[#EAE4DA] mt-3" />
+                    <div className="h-4 w-3/4 rounded shimmer-warm" />
+                    <div className="h-3 w-full rounded shimmer-warm" />
+                    <div className="h-5 w-1/3 rounded shimmer-warm mt-3" />
                   </div>
                 </div>
               ))}
@@ -536,8 +579,10 @@ export function HomePage() {
             </div>
           ) : (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-              {filteredCatalog.map((p) => (
-                <CatalogCard key={p.id} product={p} onSelect={setSelectedProduct} />
+              {filteredCatalog.map((p, idx) => (
+                <Reveal key={p.id} delay={Math.min(idx * 45, 270)} className="h-full flex flex-col">
+                  <CatalogCard product={p} onSelect={setSelectedProduct} />
+                </Reveal>
               ))}
             </div>
           )}

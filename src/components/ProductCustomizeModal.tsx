@@ -152,6 +152,7 @@ export function ProductCustomizeModal({
       onClose={onClose}
       title={directMode ? 'Pesan Langsung' : product.name}
       subtitle={directMode ? product.name : product.categoryName}
+      maxWidth={directMode ? 'max-w-lg' : 'max-w-3xl'}
     >
       {directMode ? (
         <form onSubmit={handleDirectOrder} className="space-y-4 animate-fade-in">
@@ -272,146 +273,150 @@ export function ProductCustomizeModal({
           </button>
         </form>
       ) : (
-        <div className="space-y-5 animate-modal-rise">
-          <div className="overflow-hidden rounded-2xl bg-[#EFEAE0] aspect-[16/10]">
-            {product.imageUrl ? (
-              <img src={product.imageUrl} alt={product.name} className="h-full w-full object-cover" />
-            ) : (
-              <div className="h-full w-full flex flex-col items-center justify-center text-[#827A70] gap-1.5">
-                <Utensils className="w-8 h-8 opacity-40" />
-                <span className="text-xs">Foto menu segera hadir</span>
-              </div>
-            )}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 animate-modal-rise">
+          {/* Left: Large editorial food photo */}
+          <div className="md:col-span-5">
+            <div className="overflow-hidden rounded-2xl bg-[#EFEAE0] aspect-[4/3] md:aspect-[4/5] sticky top-0">
+              {product.imageUrl ? (
+                <img src={product.imageUrl} alt={product.name} className="h-full w-full object-cover" />
+              ) : (
+                <div className="h-full w-full flex flex-col items-center justify-center text-[#827A70] gap-1.5">
+                  <Utensils className="w-8 h-8 opacity-40" />
+                  <span className="text-xs">Foto menu segera hadir</span>
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="space-y-1.5">
-            <div className="flex items-start justify-between gap-4">
-              <h3 className="font-display text-xl font-semibold text-[#292521]">{product.name}</h3>
-              <span className="text-lg font-bold text-[#C66A35] tabular-nums shrink-0">
+          {/* Right: Options & Actions */}
+          <div className="md:col-span-7 space-y-4">
+            <div className="space-y-1">
+              <div className="flex items-start justify-between gap-4">
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#292521]">{product.name}</h3>
+              </div>
+              <p className="text-sm text-[#827A70] leading-relaxed">{product.description}</p>
+              <p className="pt-1 text-xl font-bold text-[#C66A35] tabular-nums">
                 {formatRupiah(product.price)}
-              </span>
+              </p>
             </div>
-            <p className="text-sm text-[#827A70] leading-relaxed">{product.description}</p>
-          </div>
 
-          {product.variants.length > 0 && (
-            <div>
-              <h4 className="text-sm font-semibold text-[#292521] mb-2.5">Pilihan Varian</h4>
-              <div className="grid grid-cols-1 gap-2">
-                {product.variants.map((v) => {
-                  const selected = v.id === variantId;
-                  return (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() => setVariantId(v.id ?? null)}
-                      className={`flex min-h-[46px] items-center justify-between rounded-xl border px-4 py-2.5 text-left text-sm transition-colors ${
-                        selected
-                          ? 'border-[#C66A35] bg-[#F6ECE3] text-[#292521] font-medium'
-                          : 'border-[#EAE4DA] bg-white text-[#292521] hover:border-[#D8CFC2]'
-                      }`}
-                    >
-                      <span>{v.name}</span>
-                      <span className="tabular-nums text-xs text-[#827A70]">
-                        {v.priceDelta === 0
-                          ? 'Termasuk'
-                          : v.priceDelta > 0
-                          ? `+${formatRupiah(v.priceDelta)}`
-                          : formatRupiah(v.priceDelta)}
-                      </span>
-                    </button>
-                  );
-                })}
+            {product.variants.length > 0 && (
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wide text-[#827A70] mb-2">Pilihan Varian</h4>
+                <div className="flex flex-wrap gap-2">
+                  {product.variants.map((v) => {
+                    const selected = v.id === variantId;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => setVariantId(v.id ?? null)}
+                        className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium transition-all duration-200 ${
+                          selected
+                            ? 'border-[#C66A35] bg-[#C66A35] text-white shadow-xs'
+                            : 'border-[#EAE4DA] bg-white text-[#292521] hover:border-[#C66A35]'
+                        }`}
+                      >
+                        <span>{v.name}</span>
+                        {v.priceDelta !== 0 && (
+                          <span className={`tabular-nums text-[11px] ${selected ? 'text-white/90' : 'text-[#827A70]'}`}>
+                            {v.priceDelta > 0 ? `+${formatRupiah(v.priceDelta)}` : formatRupiah(v.priceDelta)}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          )}
-
-          {product.addons.length > 0 && (
-            <div>
-              <h4 className="text-sm font-semibold text-[#292521] mb-2.5">Topping / Add-on (Opsional)</h4>
-              <div className="grid grid-cols-1 gap-2">
-                {product.addons.map((a) => {
-                  const checked = selectedAddonNames.includes(a.name);
-                  return (
-                    <label
-                      key={a.name}
-                      className={`flex min-h-[46px] cursor-pointer items-center justify-between rounded-xl border px-4 py-2.5 text-sm transition-colors ${
-                        checked
-                          ? 'border-[#C66A35] bg-[#F6ECE3] text-[#292521] font-medium'
-                          : 'border-[#EAE4DA] bg-white text-[#292521] hover:border-[#D8CFC2]'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleAddon(a.name)}
-                          className="h-4 w-4 accent-[#C66A35]"
-                        />
-                        {a.name}
-                      </span>
-                      <span className="tabular-nums text-xs text-[#827A70]">+{formatRupiah(a.price)}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          <div>
-            <label htmlFor="item-note" className="block text-sm font-semibold text-[#292521] mb-1.5">
-              Catatan Khusus (Opsional)
-            </label>
-            <input
-              id="item-note"
-              type="text"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Contoh: less ice, sambal dipisah..."
-              className="w-full min-h-[44px] rounded-xl border border-[#EAE4DA] bg-white px-3.5 text-sm text-[#292521] placeholder:text-[#827A70] focus:border-[#C66A35]"
-            />
-          </div>
-
-          <div className="space-y-3 pt-3 border-t border-[#EAE4DA]">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center rounded-full border border-[#EAE4DA] bg-[#F8F5EF]">
-                <button
-                  type="button"
-                  onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  aria-label="Kurangi jumlah"
-                  className="flex h-11 w-11 items-center justify-center text-[#292521] hover:bg-[#EFEAE0] rounded-l-full"
-                >
-                  <Minus className="w-4 h-4" />
-                </button>
-                <span className="w-8 text-center text-sm font-semibold tabular-nums">{qty}</span>
-                <button
-                  type="button"
-                  onClick={() => setQty((q) => Math.min(product.stockQty > 0 ? product.stockQty : 99, q + 1))}
-                  aria-label="Tambah jumlah"
-                  className="flex h-11 w-11 items-center justify-center text-[#292521] hover:bg-[#EFEAE0] rounded-r-full"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
-              </div>
-              <button
-                type="button"
-                onClick={handleAddToCart}
-                className="flex flex-1 min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#C66A35] hover:bg-[#AD5828] px-5 text-sm font-semibold text-white transition-all active:scale-[0.98]"
-              >
-                <ShoppingBag className="w-4 h-4" />
-                <span className="tabular-nums">Tambah ke Keranjang · {formatRupiah(subtotal)}</span>
-              </button>
-            </div>
-
-            {settings.isOpen && (
-              <button
-                type="button"
-                onClick={() => setDirectMode(true)}
-                className="w-full min-h-[40px] text-center text-xs font-semibold text-[#C66A35] hover:underline"
-              >
-                Atau pesan langsung sekarang tanpa menunggu keranjang →
-              </button>
             )}
+
+            {product.addons.length > 0 && (
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wide text-[#827A70] mb-2">Topping / Add-on (Opsional)</h4>
+                <div className="grid grid-cols-1 gap-1.5">
+                  {product.addons.map((a) => {
+                    const checked = selectedAddonNames.includes(a.name);
+                    return (
+                      <label
+                        key={a.name}
+                        className={`flex min-h-[42px] cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2 text-xs sm:text-sm transition-colors ${
+                          checked
+                            ? 'border-[#C66A35] bg-[#F6ECE3] text-[#292521] font-medium'
+                            : 'border-[#EAE4DA] bg-white text-[#292521] hover:border-[#D8CFC2]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleAddon(a.name)}
+                            className="h-4 w-4 accent-[#C66A35]"
+                          />
+                          {a.name}
+                        </span>
+                        <span className="tabular-nums text-xs text-[#827A70]">+{formatRupiah(a.price)}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="item-note" className="block text-xs font-bold uppercase tracking-wide text-[#827A70] mb-1.5">
+                Catatan Khusus (Opsional)
+              </label>
+              <input
+                id="item-note"
+                type="text"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Contoh: tanpa gula, less ice..."
+                className="w-full min-h-[42px] rounded-xl border border-[#EAE4DA] bg-white px-3.5 text-sm text-[#292521] placeholder:text-[#827A70] focus:border-[#C66A35]"
+              />
+            </div>
+
+            <div className="space-y-2.5 pt-3 border-t border-[#EAE4DA]">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center rounded-full border border-[#EAE4DA] bg-[#F8F5EF]">
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => Math.max(1, q - 1))}
+                    aria-label="Kurangi jumlah"
+                    className="flex h-11 w-10 items-center justify-center text-[#292521] hover:bg-[#EFEAE0] rounded-l-full"
+                  >
+                    <Minus className="w-4 h-4" />
+                  </button>
+                  <span key={qty} className="w-7 text-center text-sm font-semibold tabular-nums animate-cart-pop">{qty}</span>
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => Math.min(product.stockQty > 0 ? product.stockQty : 99, q + 1))}
+                    aria-label="Tambah jumlah"
+                    className="flex h-11 w-10 items-center justify-center text-[#292521] hover:bg-[#EFEAE0] rounded-r-full"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  className="flex flex-1 min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#C66A35] hover:bg-[#AD5828] px-4 text-sm font-semibold text-white transition-all active:scale-[0.98]"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  <span className="tabular-nums">Tambah ke Keranjang · {formatRupiah(subtotal)}</span>
+                </button>
+              </div>
+
+              {settings.isOpen && (
+                <button
+                  type="button"
+                  onClick={() => setDirectMode(true)}
+                  className="w-full min-h-[36px] text-center text-xs font-semibold text-[#C66A35] hover:underline"
+                >
+                  Atau pesan langsung tanpa menunggu keranjang →
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}

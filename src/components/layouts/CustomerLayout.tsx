@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../../contexts/StoreContext';
 import { useCart } from '../../contexts/CartContext';
+import { CartDrawer } from '../CartDrawer';
 
 export function CustomerLayout() {
   const { settings } = useStore();
@@ -24,7 +25,16 @@ export function CustomerLayout() {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [cartBump, setCartBump] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const prevQtyRef = useRef(totalQty);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (totalQty > prevQtyRef.current) {
@@ -46,7 +56,13 @@ export function CustomerLayout() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F5EF] text-[#292521]">
       {/* Reference-matched Warm Minimalist Cafe Navbar */}
-      <header className="sticky top-0 z-30 border-b border-[#EAE4DA]/80 bg-[#F8F5EF]/95 backdrop-blur-xs">
+      <header
+        className={`sticky top-0 z-30 border-b transition-all duration-300 ${
+          scrolled
+            ? 'border-[#EAE4DA] bg-[#F8F5EF]/98 shadow-[0_8px_24px_-18px_rgba(41,37,33,0.22)] backdrop-blur-sm'
+            : 'border-[#EAE4DA]/70 bg-[#F8F5EF]/90 backdrop-blur-xs'
+        }`}
+      >
         <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           {/* Logo + Brand Name */}
           <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
@@ -143,8 +159,9 @@ export function CustomerLayout() {
               {mobileSearchOpen ? <X className="w-[18px] h-[18px]" /> : <Search className="w-[18px] h-[18px]" />}
             </button>
 
-            <Link
-              to="/cart"
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
               aria-label={`Keranjang belanja, ${totalQty} item`}
               className={`relative flex h-10 w-10 items-center justify-center rounded-full border border-[#EAE4DA] bg-white text-[#292521] hover:border-[#C66A35] hover:text-[#C66A35] transition-all ${
                 cartBump ? 'animate-cart-pop border-[#C66A35]' : ''
@@ -156,7 +173,7 @@ export function CustomerLayout() {
                   {totalQty}
                 </span>
               )}
-            </Link>
+            </button>
           </div>
         </div>
 
@@ -283,6 +300,8 @@ export function CustomerLayout() {
           ))}
         </div>
       </nav>
+
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
     </div>
   );
 }

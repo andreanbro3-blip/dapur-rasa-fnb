@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+:root {
+  /* Customer Storefront — Warm Minimalist Cafe Editorial */
+  --cust-bg: #F8F5EF;
+  --cust-surface: #FFFFFF;
+  --cust-surface-muted: #EFEAE0;
+  --cust-border: #EAE4DA;
+  --cust-ink: #292521;
+  --cust-ink-muted: #827A70;
+  --cust-accent: #C66A35;
+  --cust-accent-hover: #AD5828;
+  --cust-accent-soft: #F6ECE3;
+  --cust-gold: #E9A23B;
+  --cust-sage: #2E6045;
+  --cust-sage-soft: #E8F2EC;
+
+  /* Admin Operations — Crisp High-Utility */
+  --admin-bg: #F5F6F8;
+  --admin-surface: #FFFFFF;
+  --admin-border: #E2E5EA;
+  --admin-ink: #171B22;
+  --admin-muted: #5A6472;
+
+  /* Owner BI SaaS — Executive Dark Rail + Clean Canvas */
+  --owner-rail: #101824;
+  --owner-rail-hover: #1C2738;
+  --owner-rail-border: #253246;
+  --owner-bg: #F3F5F8;
+  --owner-surface: #FFFFFF;
+  --owner-border: #DFE4EC;
+  --owner-primary: #0F766E;
+  --owner-primary-hover: #0B5D57;
+  --owner-primary-soft: #E6F4F2;
+  --owner-secondary: #1D4ED8;
+  --owner-warning: #B45309;
+  --owner-danger: #B91C1C;
+
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--cust-bg);
+    color: var(--cust-ink);
+    overflow-x: hidden;
+  }
+
+  /* Accessible focus ring — never remove outline without replacement */
+  :focus-visible {
+    outline: 2px solid var(--cust-accent);
+    outline-offset: 2px;
+  }
+
+  .owner-scope :focus-visible {
+    outline-color: var(--owner-primary);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Safe area padding helpers for Android/iOS bottom navigation */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.mb-safe-nav {
+  padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+}
+
+/* Subtle horizontal scrollbar hide for chip rows */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Smooth fade-in motion */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-in {
+  animation: fadeInUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Subtle cart bounce when item is added */
+@keyframes cartPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.18); }
+  70% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+.animate-cart-pop {
+  animation: cartPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Smooth modal entrance */
+@keyframes modalRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.animate-modal-rise {
+  animation: modalRise 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-cart-pop,
+  .animate-modal-rise {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

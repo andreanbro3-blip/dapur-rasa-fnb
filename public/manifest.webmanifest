@@ -1,0 +1,49 @@
+{
+  "name": "Dapur Rasa — F&B Management System",
+  "short_name": "Dapur Rasa",
+  "description": "Pesan makanan & minuman favorit, kelola operasional dapur, dan pantau analitik bisnis F&B langsung dari browser.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF7F2",
+  "theme_color": "#B8421F",
+  "lang": "id",
+  "categories": ["food", "business", "shopping"],
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Lihat Menu",
+      "short_name": "Menu",
+      "url": "/menu"
+    },
+    {
+      "name": "Lacak Pesanan",
+      "short_name": "Pesanan",
+      "url": "/orders"
+    },
+    {
+      "name": "Admin Panel",
+      "short_name": "Admin",
+      "url": "/admin"
+    },
+    {
+      "name": "Owner Dashboard",
+      "short_name": "Owner",
+      "url": "/owner/dashboard"
+    }
+  ]
+}

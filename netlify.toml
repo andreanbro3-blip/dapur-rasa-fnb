@@ -1,0 +1,21 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["server/**"]
+
+# Forward all /api/* requests to our Express backend on Netlify Functions
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+# SPA fallback so /menu, /orders, /admin/login, /owner/login work on refresh
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

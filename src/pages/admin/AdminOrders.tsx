@@ -223,7 +223,7 @@ export function AdminOrders() {
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-[#171B22]">Manajemen Pesanan</h1>
           <p className="text-xs sm:text-sm text-[#5A6472]">
-            Klik <strong>Proses</strong>, <strong>Siap</strong>, atau <strong>Selesai</strong>. Pesanan baru dicek otomatis setiap <strong>2 detik</strong> tanpa perlu refresh.
+            Klik <strong>Proses</strong>, <strong>Siap</strong>, atau <strong>Selesai</strong>. Pesanan baru dicek otomatis setiap <strong>5 detik</strong> tanpa perlu refresh.
           </p>
         </div>
         <button

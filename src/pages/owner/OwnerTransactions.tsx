@@ -14,8 +14,8 @@ export function OwnerTransactions() {
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const qs = new URLSearchParams({ range, method });
       if (range === 'custom' && from) qs.set('from', from);
@@ -24,15 +24,15 @@ export function OwnerTransactions() {
       const res = await apiFetch(`/api/owner/transactions?${qs.toString()}`);
       setRows(res.transactions);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [range, from, to, method, search]);
 
   useEffect(() => {
-    load();
+    load(false);
   }, [load]);
 
-  useRealtime(['order:created', 'order:updated', 'payment:updated'], () => load());
+  useRealtime(['order:created', 'order:updated', 'payment:updated'], () => load(true));
 
   return (
     <div className="space-y-5">

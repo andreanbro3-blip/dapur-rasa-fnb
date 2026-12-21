@@ -15,8 +15,8 @@ export function AdminTransactions() {
   const [paymentStatus, setPaymentStatus] = useState('all');
   const [search, setSearch] = useState('');
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const qs = new URLSearchParams({ range, method, paymentStatus });
       if (from) qs.set('from', from);
@@ -25,15 +25,15 @@ export function AdminTransactions() {
       const res = await apiFetch(`/api/admin/transactions?${qs.toString()}`);
       setRows(res.transactions);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [range, from, to, method, paymentStatus, search]);
 
   useEffect(() => {
-    load();
+    load(false);
   }, [load]);
 
-  useRealtime(['order:created', 'order:updated', 'payment:updated'], () => load());
+  useRealtime(['order:created', 'order:updated', 'payment:updated'], () => load(true));
 
   return (
     <div className="space-y-5">

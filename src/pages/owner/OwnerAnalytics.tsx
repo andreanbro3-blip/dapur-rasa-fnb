@@ -24,8 +24,8 @@ export function OwnerAnalytics() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const qs = new URLSearchParams({ range, granularity });
       if (range === 'custom' && from) qs.set('from', from);
@@ -33,15 +33,15 @@ export function OwnerAnalytics() {
       const res = await apiFetch(`/api/owner/analytics?${qs.toString()}`);
       setData(res);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [range, from, to, granularity]);
 
   useEffect(() => {
-    load();
+    load(false);
   }, [load]);
 
-  useRealtime(['order:created', 'order:updated', 'payment:updated', 'finance:updated'], () => load());
+  useRealtime(['order:created', 'order:updated', 'payment:updated', 'finance:updated'], () => load(true));
 
   if (loading && !data) return <LoadingSpinner />;
   if (!data) return null;

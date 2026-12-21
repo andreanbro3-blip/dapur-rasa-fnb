@@ -48,8 +48,8 @@ export function OwnerDashboard() {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setErrorMsg(null);
     try {
       const qs = new URLSearchParams({ range });
@@ -58,19 +58,19 @@ export function OwnerDashboard() {
       const res = await apiFetch(`/api/owner/dashboard?${qs.toString()}`);
       setData(res);
     } catch (err: any) {
-      setErrorMsg(err?.message || 'Gagal memuat data dashboard owner.');
+      if (!silent) setErrorMsg(err?.message || 'Gagal memuat data dashboard owner.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [range, from, to]);
 
   useEffect(() => {
-    load();
+    load(false);
   }, [load]);
 
   // Automatic real-time sync whenever customer orders, admin updates status/payment/stock, or owner adds expense!
   useRealtime(['order:created', 'order:updated', 'payment:updated', 'stock:updated', 'finance:updated'], () => {
-    load();
+    load(true);
   });
 
   if (loading && !data) return <LoadingSpinner label="Menghitung KPI bisnis..." />;
@@ -78,7 +78,7 @@ export function OwnerDashboard() {
     return (
       <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center space-y-3">
         <p className="text-sm font-semibold text-red-900">{errorMsg}</p>
-        <button type="button" onClick={load} className="min-h-[40px] rounded-xl bg-[#0F766E] px-4 text-xs font-semibold text-white">
+        <button type="button" onClick={() => load(false)} className="min-h-[40px] rounded-xl bg-[#0F766E] px-4 text-xs font-semibold text-white">
           Coba Lagi
         </button>
       </div>

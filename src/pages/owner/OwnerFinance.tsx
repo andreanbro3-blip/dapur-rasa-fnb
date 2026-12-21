@@ -23,23 +23,23 @@ export function OwnerFinance() {
   const [receiptUrl, setReceiptUrl] = useState<string>('');
   const [saving, setSaving] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const qs = new URLSearchParams({ range });
       if (range === 'custom' && from) qs.set('from', from);
       if (range === 'custom' && to) qs.set('to', to);
       setData(await apiFetch(`/api/owner/finance?${qs.toString()}`));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [range, from, to]);
 
   useEffect(() => {
-    load();
+    load(false);
   }, [load]);
 
-  useRealtime(['order:created', 'order:updated', 'payment:updated', 'finance:updated'], () => load());
+  useRealtime(['order:created', 'order:updated', 'payment:updated', 'finance:updated'], () => load(true));
 
   const handleUpload = async (file: File) => {
     const fd = new FormData();

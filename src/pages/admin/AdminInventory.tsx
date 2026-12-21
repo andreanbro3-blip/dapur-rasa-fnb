@@ -20,8 +20,8 @@ export function AdminInventory() {
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const qs = new URLSearchParams();
       if (search.trim()) qs.set('search', search.trim());
@@ -30,15 +30,15 @@ export function AdminInventory() {
       setProducts(res.products);
       setMovements(res.movements);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [search, lowOnly]);
 
   useEffect(() => {
-    load();
+    load(false);
   }, [load]);
 
-  useRealtime(['stock:updated'], () => load());
+  useRealtime(['stock:updated'], () => load(true));
 
   const openAdjust = (p: any, type: 'stock_in' | 'stock_out' | 'adjustment') => {
     setModalProduct(p);

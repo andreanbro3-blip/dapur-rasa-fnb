@@ -75,7 +75,12 @@ export function AdminOrders() {
     } catch {
       // ignore
     }
-    if (next) playOrderChime();
+    if (next) {
+      playOrderChime();
+      if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+    }
   };
 
   const load = useCallback(async (silent = false) => {
@@ -93,11 +98,21 @@ export function AdminOrders() {
         if (incoming.length > 0) {
           if (soundOnRef.current) playOrderChime();
           const latest = incoming[0];
-          showToast(
+          const msg =
             incoming.length === 1
-              ? `Pesanan baru masuk! ${latest.orderNumber} — ${latest.customerName}`
-              : `${incoming.length} pesanan baru masuk!`
-          );
+              ? `${latest.orderNumber} — ${latest.customerName} (${formatRupiah(latest.totalAmount)})`
+              : `${incoming.length} pesanan baru menunggu diproses.`;
+          showToast(incoming.length === 1 ? `Pesanan baru masuk! ${msg}` : `${incoming.length} pesanan baru masuk!`);
+          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            try {
+              new Notification('Pesanan Baru Masuk!', {
+                body: msg,
+                tag: `order-${latest.id}`,
+              });
+            } catch {
+              // ignore browser notification restriction
+            }
+          }
         }
       }
       if (statusFilter === 'all' && !search.trim()) {

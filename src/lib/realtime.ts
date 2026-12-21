@@ -39,7 +39,7 @@ function startPolling() {
     if (sseDegraded && subscribers.size > 0) {
       notifyAllPoll();
     }
-  }, 10000);
+  }, 3000);
 }
 
 function stopPolling() {
@@ -108,6 +108,11 @@ export function reconnectRealtime() {
 if (typeof window !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && sseDegraded && subscribers.size > 0) {
+      notifyAllPoll();
+    }
+  });
+  window.addEventListener('focus', () => {
+    if (sseDegraded && subscribers.size > 0) {
       notifyAllPoll();
     }
   });

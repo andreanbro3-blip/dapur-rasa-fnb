@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { Search, Eye, CheckCircle2, ClipboardList, Flame, PackageCheck } from 'lucide-react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { Search, Eye, CheckCircle2, ClipboardList, Flame, PackageCheck, Bell, BellOff } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
 import { formatRupiah, formatDateTime, ORDER_STATUS_META, PAYMENT_STATUS_META } from '../../lib/format';
 import { useToast } from '../../contexts/ToastContext';
@@ -17,6 +17,34 @@ const STATUS_OPTIONS: OrderStatus[] = [
   'cancelled',
 ];
 
+function playOrderChime() {
+  try {
+    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const tones = [
+      { freq: 880, start: 0, dur: 0.14 },
+      { freq: 1174.66, start: 0.14, dur: 0.24 },
+    ];
+    for (const t of tones) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(t.freq, now + t.start);
+      gain.gain.setValueAtTime(0.001, now + t.start);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + t.start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + t.start + t.dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + t.start);
+      osc.stop(now + t.start + t.dur + 0.02);
+    }
+  } catch {
+    // Browser may block autoplay before first click
+  }
+}
+
 export function AdminOrders() {
   const { showToast } = useToast();
   const [orders, setOrders] = useState<Order[]>([]);
@@ -27,30 +55,72 @@ export function AdminOrders() {
   const [cancelReason, setCancelReason] = useState('');
   const [refCode, setRefCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const [soundOn, setSoundOn] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('dr_order_sound') !== 'off';
+    } catch {
+      return true;
+    }
+  });
+  const seenIdsRef = useRef<Set<number> | null>(null);
+  const inFlightRef = useRef(false);
+  const soundOnRef = useRef(soundOn);
+  soundOnRef.current = soundOn;
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    try {
+      localStorage.setItem('dr_order_sound', next ? 'on' : 'off');
+    } catch {
+      // ignore
+    }
+    if (next) playOrderChime();
+  };
+
+  const load = useCallback(async (silent = false) => {
+    if (silent && inFlightRef.current) return;
+    inFlightRef.current = true;
+    if (!silent) setLoading(true);
     try {
       const qs = new URLSearchParams({ limit: '50' });
       if (statusFilter !== 'all') qs.set('status', statusFilter);
       if (search.trim()) qs.set('search', search.trim());
       const res = await apiFetch<{ orders: Order[] }>(`/api/admin/orders?${qs.toString()}`);
-      setOrders(res.orders);
-      if (selected) {
-        const refreshed = res.orders.find((o) => o.id === selected.id);
-        if (refreshed) setSelected(refreshed);
+
+      if (seenIdsRef.current !== null && statusFilter === 'all' && !search.trim()) {
+        const incoming = res.orders.filter((o) => !seenIdsRef.current!.has(o.id) && o.status === 'pending');
+        if (incoming.length > 0) {
+          if (soundOnRef.current) playOrderChime();
+          const latest = incoming[0];
+          showToast(
+            incoming.length === 1
+              ? `Pesanan baru masuk! ${latest.orderNumber} — ${latest.customerName}`
+              : `${incoming.length} pesanan baru masuk!`
+          );
+        }
       }
+      if (statusFilter === 'all' && !search.trim()) {
+        seenIdsRef.current = new Set(res.orders.map((o) => o.id));
+      }
+
+      setOrders(res.orders);
+      setSelected((prev) => {
+        if (!prev) return null;
+        return res.orders.find((o) => o.id === prev.id) || prev;
+      });
     } finally {
-      setLoading(false);
+      inFlightRef.current = false;
+      if (!silent) setLoading(false);
     }
-  }, [statusFilter, search]);
+  }, [statusFilter, search, showToast]);
 
   useEffect(() => {
-    load();
+    load(false);
   }, [load]);
 
   useRealtime(['order:created', 'order:updated', 'payment:updated'], () => {
-    load();
+    load(true);
   });
 
   const changeStatus = async (orderId: number, status: OrderStatus) => {
@@ -149,11 +219,25 @@ export function AdminOrders() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-[#171B22]">Manajemen Pesanan</h1>
-        <p className="text-xs sm:text-sm text-[#5A6472]">
-          Klik <strong>Proses</strong>, <strong>Siap</strong>, atau <strong>Selesai</strong>. Pesanan yang selesai otomatis masuk sebagai <strong>Pemasukan</strong> di Admin & Owner Dashboard.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-[#171B22]">Manajemen Pesanan</h1>
+          <p className="text-xs sm:text-sm text-[#5A6472]">
+            Klik <strong>Proses</strong>, <strong>Siap</strong>, atau <strong>Selesai</strong>. Pesanan baru dicek otomatis setiap <strong>3 detik</strong> tanpa perlu refresh.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={toggleSound}
+          className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border px-3.5 text-xs font-semibold transition-colors ${
+            soundOn
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+          }`}
+        >
+          {soundOn ? <Bell className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}
+          {soundOn ? 'Bel Pesanan: Aktif' : 'Bel Pesanan: Senyap'}
+        </button>
       </div>
 
       {/* Filters */}

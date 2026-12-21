@@ -39,7 +39,7 @@ function startPolling() {
     if (sseDegraded && subscribers.size > 0) {
       notifyAllPoll();
     }
-  }, 3000);
+  }, 2000);
 }
 
 function stopPolling() {

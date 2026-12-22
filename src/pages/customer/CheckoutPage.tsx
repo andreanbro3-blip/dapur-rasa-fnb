@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Bike, Store, Banknote, QrCode, ShoppingBag, Tag, ShieldCheck } from 'lucide-react';
+import { Bike, Store, Banknote, QrCode, ShoppingBag, Tag, ShieldCheck, Clock, MessageCircle } from 'lucide-react';
 import { useCart } from '../../contexts/CartContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useStore } from '../../contexts/StoreContext';
 import { useToast } from '../../contexts/ToastContext';
 import { apiFetch } from '../../lib/api';
-import { formatRupiah } from '../../lib/format';
+import { formatRupiah, buildWhatsAppUrl } from '../../lib/format';
 import { EmptyState } from '../../components/ui';
 import type { Order } from '../../types';
 
@@ -62,6 +62,11 @@ export function CheckoutPage() {
         : settings.deliveryFee
       : 0;
   const totalAmount = net + deliveryFee;
+  const etaText = fulfillmentType === 'delivery' ? '±25–45 menit' : '±15–25 menit';
+  const waHelpUrl = buildWhatsAppUrl(
+    settings.phone,
+    `Halo ${settings.storeName}, saya ingin bertanya mengenai pesanan saya (${items.length} jenis menu, estimasi total ${formatRupiah(totalAmount)}).`
+  );
 
   const verifyPromo = async () => {
     if (!promoCode.trim()) {
@@ -344,7 +349,7 @@ export function CheckoutPage() {
                 onClick={verifyPromo}
                 className="min-h-[40px] rounded-xl border border-stone-300 px-3 text-xs font-semibold hover:bg-stone-100"
               >
-                Cek
+                Terapkan
               </button>
             </div>
 
@@ -369,6 +374,14 @@ export function CheckoutPage() {
               </div>
             </div>
 
+            <div className="rounded-xl bg-[#F8F5EF] border border-[#EAE4DA] px-3 py-2.5 flex items-center gap-2 text-xs text-[#615750]">
+              <Clock className="w-4 h-4 text-[#C66A35] shrink-0" />
+              <span>
+                Estimasi {fulfillmentType === 'delivery' ? 'tiba' : 'siap diambil'}:{' '}
+                <strong className="text-[#1F1A17]">{etaText}</strong> setelah dikonfirmasi dapur.
+              </span>
+            </div>
+
             <button
               type="submit"
               disabled={submitting || !settings.isOpen}
@@ -376,6 +389,18 @@ export function CheckoutPage() {
             >
               {submitting ? 'Memproses Pesanan...' : !settings.isOpen ? 'Toko Sedang Tutup' : 'Konfirmasi Pesanan'}
             </button>
+
+            {waHelpUrl && (
+              <a
+                href={waHelpUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#2E6045]/30 bg-[#E8F2EC]/70 hover:bg-[#E8F2EC] text-xs font-semibold text-[#2E6045] transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" />
+                Tanya Pesanan via WhatsApp (Opsional)
+              </a>
+            )}
 
             <p className="flex items-center justify-center gap-1.5 text-[11px] text-[#615750]">
               <ShieldCheck className="w-3.5 h-3.5 text-[#2E6045]" />

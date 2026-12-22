@@ -304,7 +304,7 @@ export function MenuPage() {
                   <span className="text-[10px] sm:text-[11px] font-medium text-[#827A70] truncate">
                     {product.categoryName}
                   </span>
-                  <h2 className="mt-0.5 text-[13px] sm:text-[15px] font-semibold text-[#292521] line-clamp-1 group-hover:text-[#C66A35] transition-colors">
+                  <h2 className="mt-0.5 text-[13px] sm:text-[15px] font-semibold leading-snug text-[#292521] line-clamp-2 group-hover:text-[#C66A35] transition-colors">
                     {product.name}
                   </h2>
                   <p className="mt-1 hidden sm:block text-xs text-[#827A70] leading-relaxed line-clamp-2 flex-1">

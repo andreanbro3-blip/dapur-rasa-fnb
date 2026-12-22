@@ -91,7 +91,7 @@ function BestSellerCard({ product, onSelect }: { product: Product; onSelect: (p:
       </div>
 
       <div className="flex flex-1 flex-col justify-between p-3 sm:p-3.5">
-        <h3 className="text-xs sm:text-[13.5px] font-semibold text-[#292521] line-clamp-1 group-hover:text-[#C66A35] transition-colors">
+        <h3 className="text-xs sm:text-[13.5px] font-semibold leading-snug text-[#292521] line-clamp-2 group-hover:text-[#C66A35] transition-colors">
           {product.name}
         </h3>
         <div className="mt-2.5 flex items-center justify-between gap-2">
@@ -139,7 +139,7 @@ function CatalogCard({ product, onSelect }: { product: Product; onSelect: (p: Pr
 
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
         <p className="text-[11px] text-[#827A70]">{product.categoryName}</p>
-        <h3 className="mt-0.5 text-sm sm:text-[15px] font-semibold text-[#292521] line-clamp-1 group-hover:text-[#C66A35] transition-colors">
+        <h3 className="mt-0.5 text-sm sm:text-[15px] font-semibold leading-snug text-[#292521] line-clamp-2 group-hover:text-[#C66A35] transition-colors">
           {product.name}
         </h3>
         <p className="mt-1 text-xs text-[#827A70] line-clamp-2 flex-1 leading-relaxed">

@@ -82,3 +82,14 @@ export const MOVEMENT_TYPE_LABELS: Record<string, { label: string; className: st
   sale: { label: 'Penjualan', className: 'bg-amber-50 text-amber-800 border-amber-200' },
   cancellation_restock: { label: 'Batal (Restok)', className: 'bg-teal-50 text-teal-800 border-teal-200' },
 };
+
+export function buildWhatsAppUrl(phone: string | null | undefined, message: string): string | null {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (digits.length < 8) return null;
+  const normalized = digits.startsWith('0')
+    ? `62${digits.slice(1)}`
+    : digits.startsWith('62')
+    ? digits
+    : `62${digits}`;
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
+}

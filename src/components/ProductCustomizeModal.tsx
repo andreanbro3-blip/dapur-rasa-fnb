@@ -291,9 +291,6 @@ export function ProductCustomizeModal({
           {/* Right: Options & Actions */}
           <div className="md:col-span-7 space-y-4">
             <div className="space-y-1">
-              <div className="flex items-start justify-between gap-4">
-                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#292521]">{product.name}</h3>
-              </div>
               <p className="text-sm text-[#827A70] leading-relaxed">{product.description}</p>
               <p className="pt-1 text-xl font-bold text-[#C66A35] tabular-nums">
                 {formatRupiah(product.price)}
@@ -400,10 +397,10 @@ export function ProductCustomizeModal({
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  className="flex flex-1 min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#C66A35] hover:bg-[#AD5828] px-4 text-sm font-semibold text-white transition-all active:scale-[0.98]"
+                  className="flex flex-1 min-w-0 min-h-[46px] items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-[#C66A35] hover:bg-[#AD5828] px-3 sm:px-4 text-xs sm:text-sm font-semibold text-white transition-all active:scale-[0.98]"
                 >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span className="tabular-nums">Tambah ke Keranjang · {formatRupiah(subtotal)}</span>
+                  <ShoppingBag className="w-4 h-4 shrink-0" />
+                  <span className="tabular-nums truncate">Tambah · {formatRupiah(subtotal)}</span>
                 </button>
               </div>
 

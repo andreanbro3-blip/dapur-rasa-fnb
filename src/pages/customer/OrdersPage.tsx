@@ -10,9 +10,10 @@ import {
   RefreshCw,
   User,
   UtensilsCrossed,
+  MessageCircle,
 } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
-import { formatRupiah, formatDateTime, ORDER_STATUS_META, PAYMENT_STATUS_META } from '../../lib/format';
+import { formatRupiah, formatDateTime, ORDER_STATUS_META, PAYMENT_STATUS_META, buildWhatsAppUrl } from '../../lib/format';
 import { useStore } from '../../contexts/StoreContext';
 import { useToast } from '../../contexts/ToastContext';
 import { useRealtime } from '../../lib/realtime';
@@ -203,6 +204,12 @@ export function OrdersPage() {
   };
 
   const banner = trackedOrder ? STATUS_BANNER[trackedOrder.status] : null;
+  const waConfirmUrl = trackedOrder
+    ? buildWhatsAppUrl(
+        settings.phone,
+        `Halo ${settings.storeName}, saya ingin konfirmasi/tanya status pesanan ${trackedOrder.orderNumber} atas nama ${trackedOrder.customerName} (${formatRupiah(trackedOrder.totalAmount)}).`
+      )
+    : null;
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 py-6 sm:py-8 space-y-6">
@@ -379,6 +386,30 @@ export function OrdersPage() {
               <p>Pengambilan: <span className="capitalize font-medium text-[#1F1A17]">{trackedOrder.fulfillmentType}</span></p>
               {trackedOrder.deliveryAddress && <p>Alamat: {trackedOrder.deliveryAddress}</p>}
               {trackedOrder.notes && <p>Catatan: {trackedOrder.notes}</p>}
+              {trackedOrder.status !== 'completed' && trackedOrder.status !== 'cancelled' && (
+                <p className="flex items-center gap-1.5 pt-1 text-xs text-[#615750]">
+                  <Clock className="w-3.5 h-3.5 text-[#C66A35] shrink-0" />
+                  <span>
+                    Estimasi {trackedOrder.fulfillmentType === 'delivery' ? 'antar' : 'siap diambil'}:{' '}
+                    <strong className="text-[#1F1A17]">
+                      {trackedOrder.fulfillmentType === 'delivery' ? '±25–45 menit' : '±15–25 menit'}
+                    </strong>
+                  </span>
+                </p>
+              )}
+              {waConfirmUrl && (
+                <div className="pt-2">
+                  <a
+                    href={waConfirmUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl border border-[#2E6045]/30 bg-[#E8F2EC]/70 hover:bg-[#E8F2EC] px-4 text-xs font-semibold text-[#2E6045] transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    Konfirmasi / Tanya via WhatsApp
+                  </a>
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">

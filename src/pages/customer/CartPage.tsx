@@ -170,7 +170,7 @@ export function CartPage() {
                 disabled={checkingPromo}
                 className="min-h-[42px] rounded-xl border border-[#1F1A17] px-3.5 text-xs font-semibold text-[#1F1A17] hover:bg-[#1F1A17] hover:text-white transition-colors"
               >
-                Pakai
+                Terapkan
               </button>
             </form>
 

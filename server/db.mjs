@@ -198,6 +198,7 @@ export function initSchema() {
       store_name TEXT NOT NULL DEFAULT 'Dapur Rasa',
       tagline TEXT NOT NULL DEFAULT 'Masakan rumahan hangat, diracik segar setiap hari.',
       logo_url TEXT,
+      -- PLACEHOLDER (Rilis): Ganti nilai default phone/address/open_hours sebelum rilis atau ubah lewat Admin → Pengaturan.
       phone TEXT NOT NULL DEFAULT '0812-3456-7890',
       address TEXT NOT NULL DEFAULT 'Jl. Kemang Raya No. 28, Jakarta Selatan',
       open_hours TEXT NOT NULL DEFAULT 'Senin – Minggu, 09.00 – 21.30 WIB',
@@ -542,6 +543,7 @@ export function seedBaseData() {
         name: 'Paket Sore Santai',
         slug: 'paket-sore-santai',
         desc: 'Butter Croissant hangat dipadukan dengan Uji Matcha Latte atau Kopi Susu Gula Aren.',
+        // TODO (Aset): Duplikat foto dengan Butter Croissant — ganti dengan foto combo khusus lewat Admin → Produk.
         img: '/images/croissant.jpg',
         price: 42000,
         cost: 19000,

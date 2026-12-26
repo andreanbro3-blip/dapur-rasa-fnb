@@ -260,8 +260,18 @@ export function CustomerLayout() {
             </div>
           </div>
         </div>
-        <div className="border-t border-[#EAE4DA] py-4 text-center text-xs text-[#827A70]">
-          © {new Date().getFullYear()} {settings.storeName}
+        <div className="border-t border-[#EAE4DA] py-4 px-4 sm:px-6 text-center text-xs text-[#827A70]">
+          <div className="mx-auto max-w-6xl flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <span>© {new Date().getFullYear()} {settings.storeName}</span>
+            <span aria-hidden="true" className="text-[#827A70]/40">·</span>
+            <Link to="/admin/login" className="text-[#827A70]/65 hover:text-[#C66A35] transition-colors">
+              Admin
+            </Link>
+            <span aria-hidden="true" className="text-[#827A70]/40">·</span>
+            <Link to="/owner/login" className="text-[#827A70]/65 hover:text-[#C66A35] transition-colors">
+              Owner
+            </Link>
+          </div>
         </div>
       </footer>
 
